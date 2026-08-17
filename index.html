@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3-Phase Industrial System</title>
+    <script src="https://jsdelivr.net"></script>
+    <script src="https://jsdelivr.net"></script>
+    <style>
+        body { background-color: #f0f4f8; color: #1e293b; font-family: sans-serif; }
+        .sidebar { background-color: #0b1329; }
+        .card-custom { background-color: #ffffff; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.02); border: 1px solid #e2e8f0; }
+    </style>
+</head>
+<body class="flex min-h-screen">
+    <!-- SIDEBAR KIRI -->
+    <div class="sidebar w-64 p-5 hidden lg:flex flex-col justify-between text-white flex-shrink-0">
+        <div>
+            <div class="flex items-center gap-3 mb-8 border-b border-slate-700 pb-4">
+                <div class="bg-blue-600 p-2 rounded-lg text-sm">⚡</div>
+                <div><h1 class="font-bold text-sm tracking-wider">3PHASE</h1><span class="text-[10px] text-blue-400 font-bold">MONITORING</span></div>
+            </div>
+            <nav class="space-y-1"><a href="#" class="flex items-center gap-3 bg-blue-600 px-4 py-2.5 rounded-xl text-white">💻 Dashboard</a></nav>
+        </div>
+        <div class="bg-slate-900 p-3 rounded-xl text-center border border-emerald-500/20">
+            <span class="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse mr-2"></span><span class="text-[10px] font-bold text-emerald-400">SYSTEM ONLINE</span>
+        </div>
+    </div>
+    <!-- AREA UTAMA -->
+    <div class="flex-1 p-6 space-y-5 overflow-y-auto">
+        <div class="bg-white p-4 rounded-xl flex justify-between items-center shadow-sm border border-slate-200">
+            <div><h2 class="text-lg font-bold">3-Phase Monitoring</h2><p class="text-[11px] text-slate-400">Real-time Blynk Cloud API</p></div>
+            <span class="bg-emerald-50 text-emerald-600 text-[10px] font-bold px-2.5 py-1 rounded-md border border-emerald-200 animate-pulse">🟢 CONNECTED</span>
+        </div>
+        <!-- 4 CARDS -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="card-custom p-4 flex items-center gap-4"><div class="w-10 h-10 bg-blue-50 text-blue-600 rounded-full flex items-center justify-center font-bold shadow-inner">V</div><div><span class="text-[11px] text-slate-400">ADC Rata-rata</span><h3 class="text-lg font-bold" id="avg-adc">0</h3></div></div>
+            <div class="card-custom p-4 flex items-center gap-4"><div class="w-10 h-10 bg-red-50 text-red-500 rounded-full flex items-center justify-center font-bold shadow-inner">R</div><div><span class="text-[11px] text-slate-400">L1 - Phase R</span><h3 class="text-lg font-bold" id="top-val1">0</h3></div></div>
+            <div class="card-custom p-4 flex items-center gap-4"><div class="w-10 h-10 bg-amber-50 text-amber-500 rounded-full flex items-center justify-center font-bold shadow-inner">S</div><div><span class="text-[11px] text-slate-400">L2 - Phase S</span><h3 class="text-lg font-bold" id="top-val2">0</h3></div></div>
+            <div class="card-custom p-4 flex items-center gap-4"><div class="w-10 h-10 bg-emerald-50 text-emerald-500 rounded-full flex items-center justify-center font-bold shadow-inner">T</div><div><span class="text-[11px] text-slate-400">L3 - Phase T</span><h3 class="text-lg font-bold" id="top-val3">0</h3></div></div>
+        </div>
+        <!-- GRAFIK & PANEL -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+            <div class="card-custom p-5 lg:col-span-2"><div class="h-64 w-full"><canvas id="adcChart"></canvas></div></div>
+            <div class="card-custom p-5 flex flex-col justify-center space-y-3">
+                <div class="flex justify-between p-3 bg-slate-50 rounded-xl border-l-4 border-l-red-500"><span class="text-xs text-slate-500">L1 - Phase R</span><span class="font-bold text-slate-800" id="val1">0</span></div>
+                <div class="flex justify-between p-3 bg-slate-50 rounded-xl border-l-4 border-l-amber-400"><span class="text-xs text-slate-500">L2 - Phase S</span><span class="font-bold text-slate-800" id="val2">0</span></div>
+                <div class="flex justify-between p-3 bg-slate-50 rounded-xl border-l-4 border-l-emerald-500"><span class="text-xs text-slate-500">L3 - Phase T</span><span class="font-bold text-slate-800" id="val3">0</span></div>
+            </div>
+        </div>
+    </div>
+    <script>
+        const token = "WtyD79RFgO1GVyphqMy1R8K4AdWQ-VWF"; const max = 12;
+        const ctx = document.getElementById('adcChart').getContext('2d');
+        const chart = new Chart(ctx, {
+            type: 'line',
+            data: { labels: [], datasets: [
+                { label: 'L1 - Phase R', borderColor: '#ef4444', backgroundColor: 'transparent', data: [], tension: 0.2, borderWidth: 2, pointRadius: 1 },
+                { label: 'L2 - Phase S', borderColor: '#fbbf24', backgroundColor: 'transparent', data: [], tension: 0.2, borderWidth: 2, pointRadius: 1 },
+                { label: 'L3 - Phase T', borderColor: '#10b981', backgroundColor: 'transparent', data: [], tension: 0.2, borderWidth: 2, pointRadius: 1 }
+            ]},
+            options: { responsive: true, maintainAspectRatio: false, scales: { y: { min: 0, max: 4095 } } }
+        });
+        async function ambilData() {
+            try {
+                const res = await fetch(`https://blynk.cloud{token}&v1&v2&v3`); const json = await res.json();
+                const v1 = json.v1 !== undefined ? json.v1 : 0; const v2 = json.v2 !== undefined ? json.v2 : 0; const v3 = json.v3 !== undefined ? json.v3 : 0;
+                document.getElementById('val1').innerText = document.getElementById('top-val1').innerText = v1;
+                document.getElementById('val2').innerText = document.getElementById('top-val2').innerText = v2;
+                document.getElementById('val3').innerText = document.getElementById('top-val3').innerText = v3;
+                document.getElementById('avg-adc').innerText = Math.round((v1 + v2 + v3) / 3);
+                const t = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                if (chart.data.labels.length >= max) {
+                    chart.data.labels.shift(); chart.data.datasets.data.shift(); chart.data.datasets.data.shift(); chart.data.datasets.data.shift();
+                }
+                chart.data.labels.push(t); chart.data.datasets.data.push(v1); chart.data.datasets.data.push(v2); chart.data.datasets.data.push(v3);
+                chart.update('none');
+            } catch (e) { console.error(e); }
+        }
+        setInterval(ambilData, 5000); ambilData();
+    </script>
+</body>
+</html>
