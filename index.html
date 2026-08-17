@@ -3,130 +3,84 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>3-Phase Industrial System</title>
-    <!-- Tailwind CSS untuk Layouting Premium -->
-    <script src="https://jsdelivr.net"></script>
-    <!-- Chart.js untuk Grafik Garis Bergerak -->
-    <script src="https://jsdelivr.net"></script>
+    <title>Sistem Monitor 3 Phase - Sederhana</title>
     <style>
-        body { background-color: #f0f4f8; color: #1e293b; font-family: sans-serif; }
-        .sidebar { background-color: #0b1329; }
-        .card-custom { background-color: #ffffff; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.02); border: 1px solid #e2e8f0; }
+        body { font-family: Arial, sans-serif; text-align: center; background-color: #f4f6f9; padding: 20px; color: #333; }
+        .container { max-width: 500px; margin: 40px auto; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        h2 { margin-bottom: 5px; color: #0056b3; }
+        p { color: #666; margin-bottom: 25px; font-size: 14px; }
+        .data-row { display: flex; justify-content: space-between; align-items: center; padding: 15px 0; border-bottom: 1px solid #eee; font-size: 18px; font-weight: bold; }
+        .badge { padding: 5px 10px; border-radius: 6px; color: white; font-size: 14px; text-transform: uppercase; }
+        .bg-r { background-color: #dc3545; }
+        .bg-s { background-color: #ffc107; color: #333; }
+        .bg-t { background-color: #28a745; }
+        .value { font-size: 26px; color: #222; font-family: monospace; }
+        .status { margin-top: 25px; font-size: 13px; font-weight: bold; color: #666; }
     </style>
 </head>
-<body class="flex min-h-screen">
+<body>
 
-    <!-- SIDEBAR KIRI -->
-    <div class="sidebar w-64 p-5 hidden lg:flex flex-col justify-between text-white flex-shrink-0">
-        <div>
-            <div class="flex items-center gap-3 mb-8 border-b border-slate-700 pb-4">
-                <div class="bg-blue-600 p-2 rounded-lg text-sm">⚡</div>
-                <div><h1 class="font-bold text-sm tracking-wider">3PHASE</h1><span class="text-[10px] text-blue-400 font-bold">MONITORING</span></div>
-            </div>
-            <nav class="space-y-1"><a href="#" class="flex items-center gap-3 bg-blue-600 px-4 py-2.5 rounded-xl text-white">💻 Dashboard</a></nav>
-        </div>
-        <div class="bg-slate-900 p-3 rounded-xl text-center border border-emerald-500/20">
-            <span class="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse mr-2"></span>
-            <span class="text-[10px] font-bold text-emerald-400" id="sidebar-status">SYSTEM ONLINE</span>
-        </div>
+<div class="container">
+    <h2>3-Phase Monitor (Blynk API)</h2>
+    <p>Data diperbarui otomatis dari Cloud setiap 5 detik</p>
+    
+    <div class="data-row">
+        <div><span class="badge bg-r">Phase R</span></div>
+        <div class="value" id="val1">...</div>
+    </div>
+    
+    <div class="data-row">
+        <div><span class="badge bg-s">Phase S</span></div>
+        <div class="value" id="val2">...</div>
+    </div>
+    
+    <div class="data-row">
+        <div><span class="badge bg-t">Phase T</span></div>
+        <div class="value" id="val3">...</div>
     </div>
 
-    <!-- AREA UTAMA DASHBOARD -->
-    <div class="flex-1 p-6 space-y-5 overflow-y-auto">
-        <div class="bg-white p-4 rounded-xl flex justify-between items-center shadow-sm border border-slate-200">
-            <div>
-                <h2 class="text-lg font-bold">3-Phase Monitoring</h2>
-                <p class="text-[11px] text-slate-400">Real-time monitoring sistem listrik 3 fasa via Blynk API</p>
-            </div>
-            <span id="connection-status" class="bg-slate-100 text-slate-600 text-[10px] font-bold px-2.5 py-1 rounded-md border border-slate-200">⚪ CHECKING...</span>
-        </div>
+    <!-- Status Koneksi Sederhana -->
+    <div class="status" id="web-status">Status: ⚪ Menghubungkan ke Blynk...</div>
+</div>
 
-        <!-- 4 KOTAK RINGKASAN ATAS -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div class="card-custom p-4 flex items-center gap-4"><div class="w-10 h-10 bg-blue-50 text-blue-600 rounded-full flex items-center justify-center font-bold shadow-inner">V</div><div><span class="text-[11px] text-slate-400">ADC Rata-rata</span><h3 class="text-lg font-bold" id="avg-adc">0</h3></div></div>
-            <div class="card-custom p-4 flex items-center gap-4"><div class="w-10 h-10 bg-red-50 text-red-500 rounded-full flex items-center justify-center font-bold shadow-inner">R</div><div><span class="text-[11px] text-slate-400">L1 - Phase R</span><h3 class="text-lg font-bold" id="top-val1">0</h3></div></div>
-            <div class="card-custom p-4 flex items-center gap-4"><div class="w-10 h-10 bg-amber-50 text-amber-500 rounded-full flex items-center justify-center font-bold shadow-inner">S</div><div><span class="text-[11px] text-slate-400">L2 - Phase S</span><h3 class="text-lg font-bold" id="top-val2">0</h3></div></div>
-            <div class="card-custom p-4 flex items-center gap-4"><div class="w-10 h-10 bg-emerald-50 text-emerald-500 rounded-full flex items-center justify-center font-bold shadow-inner">T</div><div><span class="text-[11px] text-slate-400">L3 - Phase T</span><h3 class="text-lg font-bold" id="top-val3">0</h3></div></div>
-        </div>
+<script>
+    const token = "WtyD79RFgO1GVyphqMy1R8K4AdWQ-VWF";
 
-        <!-- GRAFIK & PANEL NILAI DETAIL -->
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
-            <div class="card-custom p-5 lg:col-span-2"><div class="h-64 w-full"><canvas id="adcChart"></canvas></div></div>
-            <div class="card-custom p-5 flex flex-col justify-center space-y-3">
-                <div class="flex justify-between p-3 bg-slate-50 rounded-xl border-l-4 border-l-red-500"><span class="text-xs text-slate-500">L1 - Phase R</span><span class="font-bold text-slate-800" id="val1">0</span></div>
-                <div class="flex justify-between p-3 bg-slate-50 rounded-xl border-l-4 border-l-amber-400"><span class="text-xs text-slate-500">L2 - Phase S</span><span class="font-bold text-slate-800" id="val2">0</span></div>
-                <div class="flex justify-between p-3 bg-slate-50 rounded-xl border-l-4 border-l-emerald-500"><span class="text-xs text-slate-500">L3 - Phase T</span><span class="font-bold text-slate-800" id="val3">0</span></div>
-            </div>
-        </div>
-    </div>
-
-    <!-- SCRIPT UTAMA KONEKSI API BLYNK -->
-    <script>
-        const token = "WtyD79RFgO1GVyphqMy1R8K4AdWQ-VWF"; 
-        const max = 12;
-        const ctx = document.getElementById('adcChart').getContext('2d');
-        
-        const chart = new Chart(ctx, {
-            type: 'line',
-            data: { labels: [], datasets: [
-                { label: 'L1 - Phase R', borderColor: '#ef4444', backgroundColor: 'transparent', data: [], tension: 0.2, borderWidth: 2, pointRadius: 1 },
-                { label: 'L2 - Phase S', borderColor: '#fbbf24', backgroundColor: 'transparent', data: [], tension: 0.2, borderWidth: 2, pointRadius: 1 },
-                { label: 'L3 - Phase T', borderColor: '#10b981', backgroundColor: 'transparent', data: [], tension: 0.2, borderWidth: 2, pointRadius: 1 }
-            ]},
-            options: { responsive: true, maintainAspectRatio: false, scales: { y: { min: 0, max: 4095 } } }
-        });
-
-        async function ambilData() {
-            try {
-                const res = await fetch(`https://blynk.cloud{token}&V1&V2&V3`); 
-                const json = await res.json();
-                
-                const v1 = json.V1 !== undefined ? json.V1 : 0; 
-                const v2 = json.V2 !== undefined ? json.V2 : 0; 
-                const v3 = json.V3 !== undefined ? json.V3 : 0;
-                
-                // Ubah status tulisan menjadi ONLINE setelah sukses mendeteksi data
-                const statusBadge = document.getElementById('connection-status');
-                statusBadge.innerText = "🟢 ONLINE (CONNECTED)";
-                statusBadge.className = "bg-emerald-50 text-emerald-600 text-[10px] font-bold px-2.5 py-1 rounded-md border border-emerald-200 animate-pulse";
-                document.getElementById('sidebar-status').innerText = "SYSTEM ONLINE";
-
-                // Update text angka digital
-                document.getElementById('val1').innerText = document.getElementById('top-val1').innerText = v1;
-                document.getElementById('val2').innerText = document.getElementById('top-val2').innerText = v2;
-                document.getElementById('val3').innerText = document.getElementById('top-val3').innerText = v3;
-                document.getElementById('avg-adc').innerText = Math.round((v1 + v2 + v3) / 3);
-                
-                // Update pergeseran data sumbu X grafik Chart.js
-                const t = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-                
-                if (chart.data.labels.length >= max) {
-                    chart.data.labels.shift();
-                    // 🛠️ PERBAIKAN STRUKTUR ARRAY DATASET JAVASCRIPT (Sintaks yang Benar):
-                    chart.data.datasets[0].data.shift(); // Geser Garis R
-                    chart.data.datasets[1].data.shift(); // Geser Garis S
-                    chart.data.datasets[2].data.shift(); // Geser Garis T
-                }
-                
-                chart.data.labels.push(t);
-                // 🛠️ PERBAIKAN STRUKTUR INPUT DATASET JAVASCRIPT:
-                chart.data.datasets[0].data.push(v1);
-                chart.data.datasets[1].data.push(v2);
-                chart.data.datasets[2].data.push(v3);
-                chart.update('none');
-                
-            } catch (e) { 
-                console.error("Blynk API Offline:", e);
-                const statusBadge = document.getElementById('connection-status');
-                statusBadge.innerText = "🔴 OFFLINE (DISCONNECTED)";
-                statusBadge.className = "bg-red-50 text-red-600 text-[10px] font-bold px-2.5 py-1 rounded-md border border-red-200";
-                document.getElementById('sidebar-status').innerText = "SYSTEM OFFLINE";
-            }
+    async function ambilDataBlynk() {
+        try {
+            // Mengambil data resmi dari kluster server Asia (sgp1) dengan pin kapital V1, V2, V3
+            const respon = await fetch(`https://blynk.cloud{token}&V1&V2&V3`);
+            const data = await respon.json();
+            
+            // Mengurai data JSON yang masuk
+            const v1 = data.V1 !== undefined ? data.V1 : 0;
+            const v2 = data.V2 !== undefined ? data.V2 : 0;
+            const v3 = data.V3 !== undefined ? data.V3 : 0;
+            
+            // Memasukkan angka langsung ke elemen halaman web
+            document.getElementById('val1').innerText = v1;
+            document.getElementById('val2').innerText = v2;
+            document.getElementById('val3').innerText = v3;
+            
+            // Mengubah status menjadi sukses terhubung
+            const statusTeks = document.getElementById('web-status');
+            statusTeks.innerText = "🟢 Status: Terhubung (Data Aktif)";
+            statusTeks.style.color = "#28a745";
+            
+            console.log("Data diperbarui:", data);
+        } catch (error) {
+            console.error("Gagal mengambil data:", error);
+            const statusTeks = document.getElementById('web-status');
+            statusTeks.innerText = "🔴 Status: Gagal memuat data / API sibuk";
+            statusTeks.style.color = "#dc3545";
         }
+    }
 
-        // Jalankan sinkronisasi data otomatis setiap 5 detik sekali
-        setInterval(ambilData, 5000); 
-        ambilData();
-    </script>
+    // Interval pembacaan diatur setiap 5 detik sekali
+    setInterval(ambilDataBlynk, 5000);
+    // Jalankan satu kali di awal saat web pertama kali dibuka
+    ambilDataBlynk();
+</script>
+
 </body>
 </html>
