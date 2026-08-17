@@ -36,10 +36,8 @@
         <div class="bg-white p-4 rounded-xl flex justify-between items-center shadow-sm border border-slate-200">
             <div>
                 <h2 class="text-lg font-bold">3-Phase Monitoring</h2>
-                <!-- 🛠️ TEXT KECIL SUDAH DIKEMBALIKAN DI SINI -->
                 <p class="text-[11px] text-slate-400">Real-time monitoring sistem listrik 3 fasa via Blynk API</p>
             </div>
-            <!-- Indikator status dikendalikan otomatis oleh JavaScript -->
             <span id="connection-status" class="bg-slate-100 text-slate-600 text-[10px] font-bold px-2.5 py-1 rounded-md border border-slate-200">⚪ CHECKING...</span>
         </div>
 
@@ -62,7 +60,7 @@
         </div>
     </div>
 
-    <!-- SCRIPT UTAMA KONEKSI API BLYNK -->
+    <!-- SCRIPT FIX KAPITAL PIN API BLYNK -->
     <script>
         const token = "WtyD79RFgO1GVyphqMy1R8K4AdWQ-VWF"; 
         const max = 12;
@@ -80,13 +78,14 @@
 
         async function ambilData() {
             try {
-                // SGP1 server Asia blynk cloud
-                const res = await fetch(`https://blynk.cloud{token}&v1&v2&v3`); 
+                // 🛠️ PERBAIKAN MUTLAK: Mengubah &v1&v2&v3 menjadi &V1&V2&V3 (Huruf BESAR) sesuai respons Blynk Cloud
+                const res = await fetch(`https://blynk.cloud{token}&V1&V2&V3`); 
                 const json = await res.json();
                 
-                const v1 = json.v1 !== undefined ? json.v1 : 0; 
-                const v2 = json.v2 !== undefined ? json.v2 : 0; 
-                const v3 = json.v3 !== undefined ? json.v3 : 0;
+                // 🛠️ PERBAIKAN MUTLAK: Membaca objek respons menggunakan key huruf BESAR
+                const v1 = json.V1 !== undefined ? json.V1 : 0; 
+                const v2 = json.V2 !== undefined ? json.V2 : 0; 
+                const v3 = json.V3 !== undefined ? json.V3 : 0;
                 
                 // Ubah status tulisan menjadi ONLINE saat sukses fetch data
                 const statusBadge = document.getElementById('connection-status');
@@ -105,15 +104,15 @@
                 
                 if (chart.data.labels.length >= max) {
                     chart.data.labels.shift();
-                    chart.data.datasets[0].data.shift();
-                    chart.data.datasets[1].data.shift();
-                    chart.data.datasets[2].data.shift();
+                    chart.data.datasets.data.shift();
+                    chart.data.datasets.data.shift();
+                    chart.data.datasets.data.shift();
                 }
                 
                 chart.data.labels.push(t);
-                chart.data.datasets[0].data.push(v1); // Masuk ke fasa R (Merah)
-                chart.data.datasets[1].data.push(v2); // Masuk ke fasa S (Kuning)
-                chart.data.datasets[2].data.push(v3); // Masuk ke fasa T (Hijau)
+                chart.data.datasets.data.push(v1); 
+                chart.data.datasets.data.push(v2); 
+                chart.data.datasets.data.push(v3); 
                 chart.update('none');
                 
             } catch (e) { 
@@ -125,7 +124,6 @@
             }
         }
 
-        // Ambil data otomatis dari blynk server tiap 5 detik sekali
         setInterval(ambilData, 5000); 
         ambilData();
     </script>
