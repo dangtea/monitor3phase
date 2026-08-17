@@ -3,84 +3,70 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sistem Monitor 3 Phase - Sederhana</title>
+    <title>3-Phase Industrial Dashboard</title>
+    <script src="https://jsdelivr.net"></script>
+    <script src="https://jsdelivr.net"></script>
     <style>
-        body { font-family: Arial, sans-serif; text-align: center; background-color: #f4f6f9; padding: 20px; color: #333; }
-        .container { max-width: 500px; margin: 40px auto; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
-        h2 { margin-bottom: 5px; color: #0056b3; }
-        p { color: #666; margin-bottom: 25px; font-size: 14px; }
-        .data-row { display: flex; justify-content: space-between; align-items: center; padding: 15px 0; border-bottom: 1px solid #eee; font-size: 18px; font-weight: bold; }
-        .badge { padding: 5px 10px; border-radius: 6px; color: white; font-size: 14px; text-transform: uppercase; }
-        .bg-r { background-color: #dc3545; }
-        .bg-s { background-color: #ffc107; color: #333; }
-        .bg-t { background-color: #28a745; }
-        .value { font-size: 26px; color: #222; font-family: monospace; }
-        .status { margin-top: 25px; font-size: 13px; font-weight: bold; color: #666; }
+        body { background-color: #0f172a; color: #f8fafc; font-family: sans-serif; }
+        .sidebar { background-color: #1e293b; border-right: 1px solid #334155; }
+        .card-custom { background-color: #1e293b; border: 1px solid #334155; border-radius: 16px; }
     </style>
 </head>
-<body>
-
-<div class="container">
-    <h2>3-Phase Monitor (Blynk API)</h2>
-    <p>Data diperbarui otomatis dari Cloud setiap 5 detik</p>
-    
-    <div class="data-row">
-        <div><span class="badge bg-r">Phase R</span></div>
-        <div class="value" id="val1">...</div>
+<body class="flex min-h-screen overflow-hidden">
+    <!-- SIDEBAR KIRI -->
+    <div class="sidebar w-64 p-6 hidden lg:flex flex-col justify-between flex-shrink-0">
+        <div>
+            <div class="flex items-center gap-3 mb-10 border-b border-slate-700 pb-5">
+                <div class="bg-blue-600 p-2.5 rounded-xl text-xl">⚡</div>
+                <div><h1 class="font-bold text-base text-white">3PHASE</h1><span class="text-[10px] text-blue-400 font-bold">POWER MONITOR</span></div>
+            </div>
+            <nav class="space-y-2 text-sm"><a href="#" class="flex items-center gap-3 bg-blue-600 px-4 py-3 rounded-xl font-semibold text-white">💻 Dashboard</a></nav>
+        </div>
+        <div class="bg-slate-900/60 p-4 rounded-2xl text-center border border-emerald-500/20"><span class="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse mr-2"></span><span class="text-xs font-bold text-emerald-400">CORE ONLINE</span></div>
     </div>
-    
-    <div class="data-row">
-        <div><span class="badge bg-s">Phase S</span></div>
-        <div class="value" id="val2">...</div>
+    <!-- AREA UTAMA -->
+    <div class="flex-1 p-6 lg:p-8 space-y-6 overflow-y-auto">
+        <div class="bg-slate-800/80 backdrop-blur-md p-5 rounded-2xl flex flex-col sm:flex-row justify-between items-center border border-slate-700">
+            <div><h2 class="text-xl font-bold text-white">Main Power Station</h2><p class="text-xs text-slate-400 mt-0.5">Real-time monitoring sistem listrik 3 fasa via Blynk API</p></div>
+            <div id="status-badge" class="bg-slate-700 text-slate-400 text-[10px] font-bold px-3 py-1.5 rounded-xl border border-slate-600">⚪ CHECKING...</div>
+        </div>
+        <!-- 4 CARDS ATAS -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            <div class="card-custom p-5 flex items-center gap-4"><div class="w-12 h-12 bg-blue-500/10 text-blue-400 rounded-2xl flex items-center justify-center font-bold border border-blue-500/20">∑</div><div><span class="text-xs text-slate-400">Rata-rata ADC</span><h3 class="text-2xl font-bold text-white" id="avg-adc">0</h3></div></div>
+            <div class="card-custom p-5 flex items-center gap-4 border-l-4 border-l-red-500"><div class="w-12 h-12 bg-red-500/10 text-red-400 rounded-2xl flex items-center justify-center font-bold border border-red-500/20">R</div><div><span class="text-xs text-slate-400">L1 - Phase R</span><h3 class="text-2xl font-bold text-red-400" id="top-val1">0</h3></div></div>
+            <div class="card-custom p-5 flex items-center gap-4 border-l-4 border-l-amber-500"><div class="w-12 h-12 bg-amber-500/10 text-amber-400 rounded-2xl flex items-center justify-center font-bold border border-amber-500/20">S</div><div><span class="text-xs text-slate-400">L2 - Phase S</span><h3 class="text-2xl font-bold text-amber-400" id="top-val2">0</h3></div></div>
+            <div class="card-custom p-5 flex items-center gap-4 border-l-4 border-l-emerald-500"><div class="w-12 h-12 bg-emerald-500/10 text-emerald-400 rounded-2xl flex items-center justify-center font-bold border border-emerald-500/20">T</div><div><span class="text-xs text-slate-400">L3 - Phase T</span><h3 class="text-2xl font-bold text-emerald-400" id="top-val3">0</h3></div></div>
+        </div>
+        <!-- GRAFIK & FEED DETAIL -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="card-custom p-6 lg:col-span-2 flex flex-col justify-between"><div class="flex justify-between items-center mb-4"><h4 class="text-xs font-bold text-slate-400 uppercase tracking-widest">Waveform Analizer</h4></div><div class="h-72 w-full"><canvas id="adcChart"></canvas></div></div>
+            <div class="card-custom p-6 flex flex-col justify-center space-y-3.5">
+                <div class="flex justify-between items-center p-3.5 bg-slate-900/40 rounded-xl border border-slate-700"><span class="text-xs font-bold text-slate-400">Line 1 (Phase R)</span><span class="text-lg font-mono font-bold text-red-400" id="val1">0</span></div>
+                <div class="flex justify-between items-center p-3.5 bg-slate-900/40 rounded-xl border border-slate-700"><span class="text-xs font-bold text-slate-400">Line 2 (Phase S)</span><span class="text-lg font-mono font-bold text-amber-400" id="val2">0</span></div>
+                <div class="flex justify-between items-center p-3.5 bg-slate-900/40 rounded-xl border border-slate-700"><span class="text-xs font-bold text-slate-400">Line 3 (Phase T)</span><span class="text-lg font-mono font-bold text-emerald-400" id="val3">0</span></div>
+            </div>
+        </div>
     </div>
-    
-    <div class="data-row">
-        <div><span class="badge bg-t">Phase T</span></div>
-        <div class="value" id="val3">...</div>
-    </div>
-
-    <!-- Status Koneksi Sederhana -->
-    <div class="status" id="web-status">Status: ⚪ Menghubungkan ke Blynk...</div>
-</div>
-
-<script>
-    const token = "WtyD79RFgO1GVyphqMy1R8K4AdWQ-VWF";
-
-    async function ambilDataBlynk() {
-        try {
-            // Mengambil data resmi dari kluster server Asia (sgp1) dengan pin kapital V1, V2, V3
-            const respon = await fetch(`https://blynk.cloud{token}&V1&V2&V3`);
-            const data = await respon.json();
-            
-            // Mengurai data JSON yang masuk
-            const v1 = data.V1 !== undefined ? data.V1 : 0;
-            const v2 = data.V2 !== undefined ? data.V2 : 0;
-            const v3 = data.V3 !== undefined ? data.V3 : 0;
-            
-            // Memasukkan angka langsung ke elemen halaman web
-            document.getElementById('val1').innerText = v1;
-            document.getElementById('val2').innerText = v2;
-            document.getElementById('val3').innerText = v3;
-            
-            // Mengubah status menjadi sukses terhubung
-            const statusTeks = document.getElementById('web-status');
-            statusTeks.innerText = "🟢 Status: Terhubung (Data Aktif)";
-            statusTeks.style.color = "#28a745";
-            
-            console.log("Data diperbarui:", data);
-        } catch (error) {
-            console.error("Gagal mengambil data:", error);
-            const statusTeks = document.getElementById('web-status');
-            statusTeks.innerText = "🔴 Status: Gagal memuat data / API sibuk";
-            statusTeks.style.color = "#dc3545";
+    <!-- PANGGIL CONFIG GRAFIK PART 1 -->
+    <script src="chart-config.js"></script>
+    <script>
+        const token = "WtyD79RFgO1GVyphqMy1R8K4AdWQ-VWF";
+        async function fetchBlynkStream() {
+            try {
+                const response = await fetch(`https://blynk.cloud{token}&V1&V2&V3`); const result = await response.json();
+                const r = result.V1 !== undefined ? result.V1 : 0; const s = result.V2 !== undefined ? result.V2 : 0; const t = result.V3 !== undefined ? result.V3 : 0;
+                const badge = document.getElementById('status-badge');
+                badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span> 🟢 ONLINE`;
+                badge.className = "bg-emerald-500/10 text-emerald-400 text-[10px] font-bold px-3 py-1.5 rounded-xl border border-emerald-500/20";
+                document.getElementById('val1').innerText = document.getElementById('top-val1').innerText = r;
+                document.getElementById('val2').innerText = document.getElementById('top-val2').innerText = s;
+                document.getElementById('val3').innerText = document.getElementById('top-val3').innerText = t;
+                document.getElementById('avg-adc').innerText = Math.round((r + s + t) / 3);
+                const timestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                updateGrafik(r, s, t, timestamp); // Panggil fungsi mesin grafik PART 1
+            } catch (err) { document.getElementById('status-badge').innerHTML = `🔴 OFFLINE`; }
         }
-    }
-
-    // Interval pembacaan diatur setiap 5 detik sekali
-    setInterval(ambilDataBlynk, 5000);
-    // Jalankan satu kali di awal saat web pertama kali dibuka
-    ambilDataBlynk();
-</script>
-
+        setInterval(fetchBlynkStream, 5000); fetchBlynkStream();
+    </script>
 </body>
 </html>
